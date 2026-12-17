@@ -4,9 +4,9 @@
 
 **IEEE Robotics and Automation Letters · 2026**
 
-[**Project Page**](https://reshmouqi01.github.io/MOPpage/) · [**Paper**](https://doi.org/10.1109/LRA.2026.3710341) · [**DP3 Backbone**](https://github.com/YanjieZe/3D-Diffusion-Policy)
+[**Project Page**](https://reshmouqi01.github.io/MOPpage/) · [**Paper**](https://doi.org/10.1109/LRA.2026.3710341)
 
-**MOP is built on [3D Diffusion Policy (DP3)](https://github.com/YanjieZe/3D-Diffusion-Policy).** It extends point-cloud-based action diffusion with geometry-guided RGB fusion and object-trajectory conditioning. This repository contains the core policy modules, an aligned-data training example, and the project-page resources.
+**MOP is our Multimodal Object-Aware Policy for robotic manipulation.** It combines geometry-guided RGB and point-cloud fusion with object-trajectory prediction to condition action diffusion. This repository contains the core policy modules, an aligned-data training example, and the project-page resources.
 
 ![MOP framework](static/images/overall.png)
 
@@ -14,20 +14,20 @@
 
 MOP combines three components in a jointly trained policy:
 
-1. **Geometry-guided multimodal perception (G2MP).** ResNet-18 features are reduced to spatial-softmax keypoints. A DP3 PointNet encodes XYZ geometry, which supplies the cross-attention query; image features supply keys and values. A learnable residual gate controls the visual contribution, while modality dropout preserves a geometry-based path. The fused representation is concatenated with the encoded robot state.
+1. **Geometry-guided multimodal perception (G2MP).** ResNet-18 features are reduced to spatial-softmax keypoints. A PointNet encoder extracts features from XYZ geometry, which supplies the cross-attention query; image features supply keys and values. A learnable residual gate controls the visual contribution, while modality dropout preserves a geometry-based path. The fused representation is concatenated with the encoded robot state.
 2. **Object position prediction (OPP).** A Transformer CVAE predicts future object XYZ trajectories. During training, its posterior encoder receives observations and labeled future positions. At inference, the latent variable is sampled from the standard-normal prior. Learned object queries attend to the observation/latent memory to decode the trajectory.
-3. **Trajectory-conditioned action diffusion.** A second residual gate injects predicted object motion into the observation representation. DP3's conditional 1D U-Net receives this representation through FiLM and denoises an action sequence for receding-horizon execution.
+3. **Trajectory-conditioned action diffusion.** A second residual gate injects predicted object motion into the observation representation. A conditional 1D U-Net receives this representation through FiLM and denoises an action sequence for receding-horizon execution.
 
 ```text
 RGB → ResNet-18 → spatial keypoints ───────────────┐
                                                 ↓ keys / values
-XYZ → DP3 PointNet → geometry query → gated cross-attention
+XYZ → PointNet → geometry query → gated cross-attention
                                                 ↓
 Robot state ───────────────────────────→ observation features
                                                 ↓
                               Transformer CVAE → object trajectory
                                                 ↓ residual gate
-                               DP3 FiLM U-Net → action sequence
+                               FiLM U-Net → action sequence
 ```
 
 The joint objective combines diffusion noise-prediction MSE, object-position L1 reconstruction and latent KL divergence, and squared regularization of the two residual gates:
@@ -42,9 +42,9 @@ Object trajectories supervise OPP during training; action inference takes only t
 
 ```text
 mop/
-  vision.py          # spatial-softmax ResNet + DP3 PointNet + geometry-query fusion
+  vision.py          # spatial-softmax ResNet + PointNet + geometry-query fusion
   trajectory.py      # posterior/prior CVAE, learned queries, trajectory residual gate
-  policy.py          # DP3-compatible predict_action / compute_loss interfaces
+  policy.py          # MOP policy, inference, and training loss
   losses.py          # diffusion, position, KL, and gate objectives
   geometry.py        # RGB-D track lifting and visible-track aggregation
 configs/mop.yaml     # policy and optimizer configuration
@@ -52,16 +52,11 @@ examples/train_core.py
 tests/test_core.py
 ```
 
-The DP3 implementation remains an external dependency. This policy directly reuses its **`PointNetEncoderXYZ`**, **`ConditionalUnet1D`**, **`LinearNormalizer`**, and **`BasePolicy`**. Attribution and the upstream license are provided in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [licenses/DP3-MIT.txt](licenses/DP3-MIT.txt).
-
 ## Installation
 
-Use Python 3.10 or newer with a PyTorch/TorchVision combination appropriate for your environment. From this repository's root:
+Use Python 3.10 or newer with a PyTorch/TorchVision combination appropriate for your environment. Install the [external policy dependency](THIRD_PARTY_NOTICES.md#external-policy-dependency), then run this command from the repository root:
 
 ```bash
-git clone https://github.com/YanjieZe/3D-Diffusion-Policy.git
-git -C 3D-Diffusion-Policy checkout 47385d9d6f5bde3f2ebdf2400ecb8261cc9e6b97
-python -m pip install -e ./3D-Diffusion-Policy/3D-Diffusion-Policy
 python -m pip install -e .
 ```
 
@@ -74,11 +69,11 @@ Each training sample is a temporally aligned window:
 - `obs.rgb`: `(B, 2, 3, H, W)`, RGB `uint8` in `[0,255]` or floating point in `[0,1]`.
 - `obs.point_cloud`: `(B, 2, N, 3)`, finite XYZ coordinates in a consistent scene frame.
 - `obs.agent_pos`: `(B, 2, state_dim)`, robot proprioception.
-- `action`: `(B, 16, action_dim)`, the DP3-aligned action sequence.
+- `action`: `(B, 16, action_dim)`, the action sequence aligned with the observation window.
 - `object_position`: `(B, 16, 3)`, future object positions expressed in the same frame and units as the point cloud.
 - Optional `object_valid` and `action_valid`: boolean `(B,16)` masks for unavailable trajectory labels or padded actions.
 
-Fit the `LinearNormalizer` on training data only. Point clouds and object positions share the same XYZ normalization; robot states and actions have separate statistics. The execution chunk begins at action index `n_obs_steps - 1`, following DP3's sequence convention.
+Fit the `LinearNormalizer` on training data only. Point clouds and object positions share the same XYZ normalization; robot states and actions have separate statistics. The execution chunk begins at action index `n_obs_steps - 1`.
 
 The training example reads an NPZ archive with keys `rgb`, `point_cloud`, `agent_pos`, `action`, and `object_position`, plus optional validity masks. Its leading dimension is the number of training windows:
 
@@ -136,7 +131,7 @@ Tests cover spatial keypoints, modality dropout, gradient flow through the joint
 
 ## Citation
 
-Please cite MOP and the DP3 backbone when using this work:
+Please cite the MOP paper when using this work:
 
 ```bibtex
 @article{zhang2026mop,
@@ -153,8 +148,6 @@ Please cite MOP and the DP3 backbone when using this work:
 }
 ```
 
-DP3 citation and project resources: [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy).
-
 ## License
 
-Core MOP code is released under the [MIT License](LICENSE). External dependencies retain their respective licenses.
+Core MOP code is released under the [MIT License](LICENSE). See [Third-party notices](THIRD_PARTY_NOTICES.md) for dependencies and their licenses.

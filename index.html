@@ -541,7 +541,7 @@
         <img src="./static/images/real.png" width="100%" alt="Real-world Results" style="display: block; margin-bottom: 2rem;">
         <div class="content has-text-justified">
           <p>
-            We validate our method on a physical robot platform comprising a 6-DoF UR3 arm equipped with a Robotiq 2F-85 gripper. An Orbbec Femto Mega RGB-D camera is utilized to capture visual observations. To assess the real-world performance, we benchmark MOP against strong 3D baselines, including DP3 and Mamba Policy, across four challenging manipulation tasks detailed below:
+            We validate our method on a physical robot platform comprising a 6-DoF UR3 arm equipped with a Robotiq 2F-85 gripper. An Orbbec Femto Mega RGB-D camera is utilized to capture visual observations. We evaluate MOP against the baselines listed in Table II across four manipulation tasks:
           </p>
           <ul style="list-style-type: none; padding-left: 0;">
             <li><b>&#8226; Bin-picking</b> (Small object): Pick a small cubic object and place it into a bin. In this task, point cloud downsampling often leads to the loss of small object representation.</li>
@@ -550,14 +550,8 @@
             <li><b>&#8226; Push-grasp</b> (multi-stage task): It consists of two stages: i) In Stage I, push a cuboid object to the edge until it overhangs; and ii) In the final stage, grasp it.</li>
           </ul>
           <p>
-            Table II shows that MOP significantly
-            improves the success rate across all the tasks, compared to
-            the baselines. In Bin-picking task, MOP achieves a success rate twice that of DP3; In Drawer-open task, MOP improves
-            the success rate by 20% over Mamba Policy. In Assemble
-            task, our MOP enables highly precise manipulation, hence
-            it improve the success rate by 20% over DP3. In addition,
-            leveraging MOP increases the Push-grasp accuracy by at least
-            25% over Mamba Policy.
+            Table II shows improvements in success rate across four real-world tasks, covering
+            small-object picking, articulated-object manipulation, precision assembly, and multistage grasping.
           </p>
         </div>
 

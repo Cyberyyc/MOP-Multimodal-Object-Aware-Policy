@@ -1,4 +1,4 @@
-"""DP3-based MOP policy: G2MP -> OPP -> FiLM-conditioned action diffusion."""
+"""MOP policy with geometry-guided perception and trajectory-conditioned action diffusion."""
 import torch
 from diffusers import DDPMScheduler
 from diffusion_policy_3d.policy.base_policy import BasePolicy
