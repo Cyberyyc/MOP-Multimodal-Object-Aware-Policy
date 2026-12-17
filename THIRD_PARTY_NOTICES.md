@@ -2,7 +2,7 @@
 
 ## External policy dependency
 
-MOP imports `PointNetEncoderXYZ`, `ConditionalUnet1D`, `LinearNormalizer`, and `BasePolicy` from the `diffusion_policy_3d` package, part of [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) by Yanjie Ze and collaborators. See the [upstream MIT license](licenses/DP3-MIT.txt).
+MOP imports `PointNetEncoderXYZ`, `ConditionalUnet1D`, `LinearNormalizer`, and `BasePolicy` from the `diffusion_policy_3d` package, part of [3D Diffusion Policy](https://github.com/YanjieZe/3D-Diffusion-Policy) by Yanjie Ze and collaborators. See the [upstream MIT license](licenses/3d-diffusion-policy-MIT.txt).
 
 Install the pinned dependency from the MOP repository root before installing MOP:
 

@@ -1,4 +1,4 @@
-# MOP Table I settings; robot dimensions are supplied by the application.
+# MOP hyperparameters from Table I. The application supplies robot dimensions.
 policy:
   horizon: 16
   n_obs_steps: 2

@@ -1,4 +1,4 @@
-"""Train the core policy on application-prepared, temporally aligned NPZ windows."""
+"""Train MOP on temporally aligned observation, action, and object-position windows."""
 import argparse
 from pathlib import Path
 import numpy as np

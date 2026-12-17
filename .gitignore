@@ -13,4 +13,5 @@ wandb/
 *.npz
 *.zarr/
 .env
-3D-Diffusion-Policy/
+# Local checkout used by the dependency setup instructions.
+/3D-Diffusion-Policy/
